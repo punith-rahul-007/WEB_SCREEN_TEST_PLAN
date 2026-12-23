@@ -67,16 +67,23 @@ Save the environment.
 ### Step D — A new collection
 Collections → **+** → name it **`QA – Screen 3 Request`**. Do not reuse the generated requests in `postman/collections/`.
 
-### The headers
-Every call has `Authorization: Bearer {{token}}` and `X-Tenant: {{tenant}}`, plus:
+Select `HA Local` in the top-right drop-down before you send anything. Otherwise `{{token}}` and `{{baseUrl}}` stay unresolved.
 
-| Header | Value | When |
-|---|---|---|
-| `X-Screen` | `Request` | every call in this runbook |
-| `X-Request-Id` | `{{$guid}}` | every write |
-| `Idempotency-Key` | `{{$guid}}` | every POST (the send). A retry of the same action re-uses its key |
-| `If-Match` | the message's `version` | every PATCH (W3 and N1) |
-| `Accept` | `application/json` | |
+### The headers
+
+| Header | Value | When | Why |
+|---|---|---|---|
+| `Authorization` | Authorization tab → **Bearer Token** → `{{token}}` | every call | who you are. Mahima's token has the permissions this screen needs |
+| `X-Tenant` | `{{tenant}}` | every call | on `127.0.0.1` the host names no tenant. After sign-in it must match the token, or you get 403 `tenant_mismatch` |
+| `X-Screen` | `Request` | every call | the screen key, saved in the audit trail. The contract asks for it on every write |
+| `X-Request-Id` | `{{$guid}}` | every write | a UUID for tracing. New on each Send |
+| `Idempotency-Key` | `{{$guid}}` | every POST (the send). A retry of the same action re-uses its key | stops a double send if you click twice |
+| `If-Match` | the message's `version` | every PATCH (W3, N1) | stale-edit protection. A stale version gives 412 |
+| `Accept` | `application/json` | every call | |
+| `Content-Type` | added by Body → raw → JSON | every body | |
+
+The kit README says to send every header the contract names, even where the API doesn't refuse a call without it
+today. A later release may refuse it, and the audit trail needs it.
 
 ---
 
